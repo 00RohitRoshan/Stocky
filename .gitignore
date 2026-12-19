@@ -11,6 +11,7 @@ stocky-server
 *.test
 *.out
 coverage.html
+docs/
 
 # IDE
 .vscode/
