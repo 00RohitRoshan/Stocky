@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "Stocky Rewards & Ledger API",
+    "_postman_id": "9f2a3b44-7e8a-4d1c-8c1e-1b2c3d4e5f60",
+    "description": "Postman collection for the Stocky Golang + Gin + PostgreSQL stock rewards & double-entry ledger assignment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "user_101",
+      "type": "string"
+    },
+    {
+      "key": "rewardId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "List Available Stocks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stocks",
+          "host": ["{{baseUrl}}"],
+          "path": ["stocks"]
+        }
+      }
+    },
+    {
+      "name": "Grant Stock Reward (Today)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var jsonData = pm.response.json();",
+              "if (jsonData.reward_id) {",
+              "    pm.collectionVariables.set(\"rewardId\", jsonData.reward_id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "reward-user_101-reliance-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{userId}}\",\n  \"stock_symbol\": \"RELIANCE\",\n  \"quantity\": \"1.250000\",\n  \"reward_reason\": \"ONBOARDING\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reward",
+          "host": ["{{baseUrl}}"],
+          "path": ["reward"]
+        }
+      }
+    },
+    {
+      "name": "Grant Stock Reward (Historical Day)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "reward-user_101-tcs-hist-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": \"{{userId}}\",\n  \"stock_symbol\": \"TCS\",\n  \"quantity\": \"0.500000\",\n  \"reward_reason\": \"REFERRAL\",\n  \"rewarded_at\": \"2025-01-10T10:30:00Z\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/reward",
+          "host": ["{{baseUrl}}"],
+          "path": ["reward"]
+        }
+      }
+    },
+    {
+      "name": "Get Today's Stock Rewards",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/today-stocks/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["today-stocks", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "Get Historical INR Valuations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/historical-inr/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["historical-inr", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "Get User Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stats/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["stats", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "Get User Portfolio (Bonus)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/portfolio/{{userId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["portfolio", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "Adjust / Refund Reward",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "adjust-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity_to_reverse\": \"0.250000\",\n  \"reason\": \"Partial referral clawback\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/rewards/{{rewardId}}/adjust",
+          "host": ["{{baseUrl}}"],
+          "path": ["rewards", "{{rewardId}}", "adjust"]
+        }
+      }
+    },
+    {
+      "name": "Trigger Manual Stock Price Refresh",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/prices/refresh",
+          "host": ["{{baseUrl}}"],
+          "path": ["prices", "refresh"]
+        }
+      }
+    },
+    {
+      "name": "Corporate Action - Stock Split",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action_type\": \"SPLIT\",\n  \"source_symbol\": \"INFY\",\n  \"ratio\": \"2.000000\",\n  \"notes\": \"2-for-1 stock split\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/corporate-actions",
+          "host": ["{{baseUrl}}"],
+          "path": ["corporate-actions"]
+        }
+      }
+    },
+    {
+      "name": "Internal Double-Entry Ledger Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/internal/ledger/summary",
+          "host": ["{{baseUrl}}"],
+          "path": ["internal", "ledger", "summary"]
+        }
+      }
+    }
+  ]
+}
